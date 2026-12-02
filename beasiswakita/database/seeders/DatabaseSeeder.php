@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\DocumentGuide;
 use App\Models\Scholarship;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,25 @@ class DatabaseSeeder extends Seeder
             $this->seedDocumentGuides();
             $this->seedScholarships();
         });
+
+        $this->seedAdminUser();
+    }
+
+    // ------------------------------------------------------------------
+    // Akun admin (untuk menambah/mengubah data beasiswa)
+    // ------------------------------------------------------------------
+
+    private function seedAdminUser(): void
+    {
+        // firstOrCreate: kata sandi admin yang sudah diubah tidak ditimpa saat seeding ulang.
+        User::firstOrCreate(
+            ['email' => 'admin@beasiswakita.test'],
+            [
+                'name' => 'Admin BeasiswaKita',
+                'password' => 'admin12345',
+                'is_admin' => true,
+            ],
+        );
     }
 
     // ------------------------------------------------------------------

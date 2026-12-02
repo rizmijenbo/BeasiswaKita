@@ -222,6 +222,17 @@
                             <i class="bi bi-file-earmark-check me-1"></i>Panduan Dokumen
                         </a>
                     </li>
+                    <li class="nav-item">
+                        @auth
+                            <a class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.scholarships.index') }}">
+                                <i class="bi bi-speedometer2 me-1"></i>Kelola Data
+                            </a>
+                        @else
+                            <a class="nav-link {{ request()->routeIs('admin.login') ? 'active' : '' }}" href="{{ route('admin.login') }}">
+                                <i class="bi bi-shield-lock me-1"></i>Admin
+                            </a>
+                        @endauth
+                    </li>
                 </ul>
             </div>
         </div>

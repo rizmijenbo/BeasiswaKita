@@ -46,7 +46,7 @@ Port & kredensial bisa diubah di `.env` (`APP_PORT`, `PMA_PORT`, `DB_FORWARD_POR
 ```bash
 docker compose logs -f app                              # log PHP-FPM
 docker compose exec -u www-data app php artisan test     # jalankan test
-docker compose exec -u www-data app php artisan db:seed  # segarkan data demo (idempotent)
+ddocker compose exec -u www-data app php artisan db:seed  # segarkan data demo (idempotent)
 docker compose exec -u www-data app php artisan migrate:fresh --seed   # reset database
 docker compose exec -u www-data app php artisan reminders:send         # kirim email pengingat sekarang
 docker compose down            # hentikan (data DB tetap ada)
@@ -59,6 +59,7 @@ docker compose down -v         # hentikan + hapus data DB
 
 | Fitur | Lokasi |
 |---|---|
+| **Area admin** (login, tambah/ubah/hapus beasiswa) | `App\Http\Controllers\Admin`, `App\Http\Middleware\EnsureUserIsAdmin`, `resources/views/admin`, route berprefix `/admin` |
 | Pencarian (nama/penyelenggara) | `Scholarship::scopeSearch`, `ScholarshipController@index`, auto-submit JS di `scholarships/index.blade.php` |
 | Filter jenjang (Semua/SMP/SMA/Kuliah/Umum) & status (Buka/Segera Tutup) | `Scholarship::scopeLevel/openNow/closingSoon`, `ScholarshipController@index` |
 | Persyaratan terstruktur (Akademik/Administrasi/Umum) | tabel `requirements`, `Requirement::CATEGORIES`, `scholarships/show.blade.php` |
@@ -76,6 +77,35 @@ docker compose down -v         # hentikan + hapus data DB
 | `/beasiswa/{slug}` | Detail beasiswa |
 | `/kalender` | Kalender pendaftaran |
 | `/panduan-dokumen` | Panduan dokumen + checklist |
+| `/admin/masuk` | Masuk admin (lihat bagian **Area admin** di bawah) |
+| `/admin` | Daftar beasiswa untuk dikelola (perlu login admin) |
+| `/admin/beasiswa/tambah` | Form tambah beasiswa baru |
+| `/admin/beasiswa/{slug}/ubah` | Form ubah beasiswa |
+
+---
+
+## Area admin
+
+Admin dapat menambah beasiswa terbaru, mengubah data, memilih dokumen wajib, dan menghapus beasiswa
+yang sudah tidak berlaku. Beasiswa yang disimpan langsung tampil di katalog, beranda, dan kalender
+selama opsi **Tayangkan di situs** dicentang.
+
+Akun admin dibuat oleh `DatabaseSeeder`:
+
+| Email | Kata sandi |
+|---|---|
+| `admin@beasiswakita.test` | `admin12345` |
+
+```bash
+# pada instalasi yang sudah berjalan: buat tabel kolom is_admin + akun admin
+docker compose exec -u www-data app php artisan migrate
+docker compose exec -u www-data app php artisan db:seed
+```
+
+> Ganti kata sandi admin (dan `MAIL`/kredensial lain) sebelum publikasi. Seeder memakai
+> `firstOrCreate`, jadi kata sandi admin yang sudah diubah tidak ditimpa saat seeding ulang.
+> Untuk membuat admin lain: `php artisan tinker` lalu
+> `App\Models\User::create(['name' => 'Nama', 'email' => 'email@contoh.com', 'password' => 'sandi-kuat', 'is_admin' => true]);`
 
 ### Skema database
 
